@@ -190,7 +190,7 @@ window.demo3d = (() => {
       if (b.dataset.fh) return; if (b.dataset.z === 'full') return full(!stage.classList.contains('full')); if (b.dataset.z === 'home') { tz = 1; aim.copy(home); yaw = ((yaw + Math.PI) % PI2 + PI2) % PI2 - Math.PI; ty = 0; tp = .86; } else { if (b.dataset.z === 'in' && sel) { const g = labels.find(l => l.id === sel).g; aim.set(g.position.x, .4, g.position.z); keep(); } zoomTo(tz * (b.dataset.z === 'in' ? 1.4 : 1 / 1.4)); if (tz <= 1) aim.copy(home); } });
 
     // ---- pick a part: its wires stay bright, the rest fade ----
-    let sel = null, extra = [], tmr = 0; const note = () => { clearTimeout(tmr); tip.hidden = !!cs; if (!cs && !(detail && !sel)) tmr = setTimeout(() => { tip.hidden = true; }, 6000); };
+    let sel = null, extra = [], tmr = 0; const note = () => { clearTimeout(tmr); tip.hidden = !!cs; if (!cs) tmr = setTimeout(() => { tip.hidden = true; }, 6000); };
     // two-step guide for the Detail button: arrow to the button, then a finger on a part. It stops once the person has done it
     let cs = 0; const co = el.querySelector('.co'), hand = el.querySelector('.hand'), det = el.querySelector('.det');
     const learnt = v => { try { return v ? localStorage.setItem('motomanic-detail', '1') : localStorage.getItem('motomanic-detail'); } catch (e) { return null; } };
@@ -237,7 +237,13 @@ window.demo3d = (() => {
     }
     order.forEach(g => g.userData.y = g.position.y);
     const tagp = V(0, 0, 0);
-    function render() { if (ready) { z += (tz - z) * .18; look.lerp(aim, .16); if (ty !== null) { yaw += (ty - yaw) * .16; pit += (tp - pit) * .16; if (Math.abs(ty - yaw) < .003) ty = tp = null; } } place(dist / z); R.render(sc, cam); const w = stage.clientWidth, h = stage.clientHeight; labels.forEach(l => { tagp.copy(l.p).project(cam); const hw = l.e.offsetWidth / 2 + 2; l.e.style.transform = `translate(${(z > 1.05 ? (tagp.x + 1) / 2 * w : Math.max(hw, Math.min(w - hw, (tagp.x + 1) / 2 * w)))}px,${(1 - tagp.y) / 2 * h}px) translate(-50%,-50%)`; l.e.style.visibility = l.g.scale.x > .9 && tagp.z < 1 ? 'visible' : 'hidden'; });  if (cs === 2) hand.style.transform = labels.find(l => l.id === 'ctl').e.style.transform + ' translate(26px,24px)'; }
+    function render() { if (ready) { z += (tz - z) * .18; look.lerp(aim, .16); if (ty !== null) { yaw += (ty - yaw) * .16; pit += (tp - pit) * .16; if (Math.abs(ty - yaw) < .003) ty = tp = null; } } place(dist / z); R.render(sc, cam); const w = stage.clientWidth, h = stage.clientHeight; 
+      const bx = labels.map(l => { tagp.copy(l.p).project(cam); const hw = l.e.offsetWidth / 2 + 2, hh = l.e.offsetHeight / 2 + 1, free = z > 1.05, x = (tagp.x + 1) / 2 * w; return { l, hw, hh, free, on: l.g.scale.x > .9 && tagp.z < 1, x: free ? x : Math.max(hw, Math.min(w - hw, x)), y: (1 - tagp.y) / 2 * h }; });
+      // names never cover each other: two that touch move apart by the shorter way
+      for (let n = 0; n < 14; n++) { let hit = 0; for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) { const a = bx[i], b = bx[j]; if (!a.on || !b.on) continue; const ox = a.hw + b.hw - Math.abs(a.x - b.x), oy = a.hh + b.hh - Math.abs(a.y - b.y); if (ox <= .5 || oy <= .5) continue; hit = 1;
+        if (ox < oy * 1.3) { const d = (a.x < b.x ? ox : -ox) / 2; a.x -= d; b.x += d; } else { const d = (a.y < b.y ? oy : -oy) / 2; a.y -= d; b.y += d; }
+        if (!a.free) { a.x = Math.max(a.hw, Math.min(w - a.hw, a.x)); b.x = Math.max(b.hw, Math.min(w - b.hw, b.x)); } } if (!hit) break; }
+      bx.forEach(q => { q.l.e.style.transform = `translate(${q.x}px,${q.y}px) translate(-50%,-50%)`; q.l.e.style.visibility = q.on ? 'visible' : 'hidden'; }); if (cs === 2) hand.style.transform = labels.find(l => l.id === 'ctl').e.style.transform + ' translate(26px,24px)'; }
     function frame(n) { raf = requestAnimationFrame(frame); n /= 1000; if (!t0) { t0 = last = n; } const dt = Math.min(.05, n - last); last = n; step(dt, n - t0); render(); }
     fit(); if (!o.manual) raf = requestAnimationFrame(frame);
     live = { S, step, render, tap, hold, select, view: (y, p, q) => { yaw = y; pit = p; z = tz = q; }, get cam() { return { yaw, pit, z, tz, sel }; }, kill() { cancelAnimationFrame(raf); document.removeEventListener('fullscreenchange', fsc); removeEventListener('keydown', esc); document.documentElement.style.overflow = ''; ro.disconnect(); release(); ['pointerup', 'pointercancel', 'blur'].forEach(k => removeEventListener(k, release)); try { ac && ac.close(); } catch (e) { } sc.traverse(q => { q.geometry && q.geometry.dispose(); }); R.dispose(); R.forceContextLoss && R.forceContextLoss(); } };
