@@ -221,7 +221,7 @@ window.demo3d = (() => {
     function step(dt, t) {
       if (!ready) { const q = DUR ? t / DUR : 1; order.forEach((g, i) => { const k = ease(clamp((q * 1.9 - i / order.length * .8) / .35)); g.scale.setScalar(Math.max(.001, k)); g.position.y = g.userData.y + (1 - k) * 2.6; });
         wires.forEach((w, i) => w.g.setDrawRange(0, Math.floor(w.n * clamp((q * 1.9 - .8 - i / wires.length * .75) / .3) / 42) * 42)); yaw = (1 - ease(clamp(q))) * -.7; tell('build');
-        if (q >= 1) { ready = true; wires.forEach(w => w.g.setDrawRange(0, Infinity)); order.forEach(g => { g.scale.setScalar(1); g.position.y = g.userData.y; }); yaw = 0; ctrl.hidden = false; if (!learnt() && !shut) coach(1); else note(); sync(); if (stage.getBoundingClientRect().top > 8) scrollTo({ top: scrollY + stage.getBoundingClientRect().top - 8, behavior: calm ? 'auto' : 'smooth' }); } else return; }
+        if (q >= 1) { ready = true; wires.forEach(w => w.g.setDrawRange(0, Infinity)); order.forEach(g => { g.scale.setScalar(1); g.position.y = g.userData.y; }); yaw = 0; ctrl.hidden = false; if (!learnt() && !shut) coach(1); else note(); sync(); } else return; }
       S.p += (S.throttle - S.p) * Math.min(1, dt * 7); S.b += (S.brake - S.b) * Math.min(1, dt * 10);
       const run = S.key && S.ndr !== 'N' && !S.brake, dir = (S.ndr === 'R' ? -1 : 1) * (S.rev ? -1 : 1), lim = { 1: .4, 2: .7, 3: 1 }[S.speed], tg = run ? dir * lim * (S.p > .03 ? S.p : 0) : 0;
       S.w += (tg - S.w) * Math.min(1, dt * (S.brake ? 5 : Math.abs(tg) > Math.abs(S.w) ? 1.8 : 1.1)); if (Math.abs(S.w) < .004 && !tg) S.w = 0;
@@ -243,6 +243,8 @@ window.demo3d = (() => {
       for (let n = 0; n < 14; n++) { let hit = 0; for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) { const a = bx[i], b = bx[j]; if (!a.on || !b.on) continue; const ox = a.hw + b.hw - Math.abs(a.x - b.x), oy = a.hh + b.hh - Math.abs(a.y - b.y); if (ox <= .5 || oy <= .5) continue; hit = 1;
         if (ox < oy * 1.3) { const d = (a.x < b.x ? ox : -ox) / 2; a.x -= d; b.x += d; } else { const d = (a.y < b.y ? oy : -oy) / 2; a.y -= d; b.y += d; }
         if (!a.free) { a.x = Math.max(a.hw, Math.min(w - a.hw, a.x)); b.x = Math.max(b.hw, Math.min(w - b.hw, b.x)); } } if (!hit) break; }
+      // names stay inside the picture and clear of the buttons in its corners
+      bx.forEach(q => { if (!q.on || q.x < 0 || q.x > w || q.y < 0 || q.y > h) return; q.y = Math.max(q.hh + 2, Math.min(h - q.hh - 4, q.y)); if (q.y - q.hh < 226 && q.x + q.hw > w - 60) q.x = w - 60 - q.hw; if (q.y - q.hh < 60 && q.x - q.hw < 215) q.y = 60 + q.hh; });
       bx.forEach(q => { q.l.e.style.transform = `translate(${q.x}px,${q.y}px) translate(-50%,-50%)`; q.l.e.style.visibility = q.on ? 'visible' : 'hidden'; }); if (cs === 2) hand.style.transform = labels.find(l => l.id === 'ctl').e.style.transform + ' translate(26px,24px)'; }
     function frame(n) { raf = requestAnimationFrame(frame); n /= 1000; if (!t0) { t0 = last = n; } const dt = Math.min(.05, n - last); last = n; step(dt, n - t0); render(); }
     fit(); if (!o.manual) raf = requestAnimationFrame(frame);
