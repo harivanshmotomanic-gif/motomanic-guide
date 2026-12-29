@@ -202,9 +202,9 @@ const M=[
  {id:'MM-PMS-3',kw:'3 kW',img:'k3',mi:'m3',ctl:'blue',has:base},
  {id:'MM-PMS-5',kw:'5 kW',img:'k5',mi:'m5',ctl:'blue',has:base},
  {id:'MM-PMS-6-S',kw:'6 kW',img:'k6s',mi:'m6s',ctl:'blue',shaft:1,has:['throttle','ndr','speed','dcdc']},
- {id:'MM-PMS-8',kw:'8 kW',img:'k8',mi:'m8',ctl:'grey',has:['throttle','key','ndr','speed','speedo','dcdc']},
+ {id:'MM-PMS-8',kw:'8 kW',img:'k8',mi:'m8',ctl:'blue',has:['throttle','key','ndr','speed','speedo','dcdc']},
  {id:'MM-PMS-10',kw:'10 kW',img:'k10',mi:'m10',ctl:'grey',has:['throttle','ndr','brake','dcdc']},
- {id:'MM-PMS-13-S',kw:'13 kW',img:'k13s',mi:'m13s',ctl:'blue',shaft:1,volts:['72V'],has:['throttle','ndr','brake','dcdc']}];
+ {id:'MM-PMS-13-S',kw:'13 kW',img:'k13s',mi:'m13s',ctl:'grey',shaft:1,volts:['72V'],has:['throttle','ndr','brake','dcdc']}];
 const P={throttle:['थ्रॉटल (एक्सेलेरेटर)','Throttle (accelerator)'],key:['चाबी स्विच (इग्निशन)','Key switch (ignition)'],ndr:['N-D-R स्विच (आगे-पीछे)','N-D-R switch (forward / reverse)'],speed:['1-2-3 स्पीड स्विच','1-2-3 speed switch'],brake:['ब्रेक स्विच','Brake switch'],speedo:['स्पीडोमीटर','Speedometer'],dcdc:['DC कन्वर्टर','DC converter'],light:['हेडलाइट','Headlight'],ind:['इंडिकेटर','Indicators'],horn:['हॉर्न','Horn'],buzz:['रिवर्स बज़र','Reverse buzzer']};
 const V12=['light','ind','horn','buzz'],swi=()=>['light','horn','ind'].filter(k=>s.parts.includes(k)),mine=()=>V12.filter(k=>s.parts.includes(k));
 // small drawings for the 12V items, 48 x 48
